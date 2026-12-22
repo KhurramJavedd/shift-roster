@@ -1,6 +1,10 @@
-# Shift Roster
+# Shift Roster · Self-hosted employee scheduling
 
-A self-hosted, white-label shift manager for teams that place workers across several companies and branches. Start with the last crew, review who can return, and leave unfilled positions visible until someone takes them.
+Plan recurring shifts, track attendance and export timesheets across branches. Shift Roster is a white-label React and Node.js application that stores operational data in SQLite. Each company gets a focused roster. Managers review returning workers and decide how to fill shortages.
+
+**[Download the interactive planner](docs/shift-roster-demo.html?raw=true)** · [Install locally](#run-locally) · [Customize the branding](#make-it-your-own) · [Contribute](CONTRIBUTING.md)
+
+Open the downloaded HTML file in a browser. No installation, account or network connection is needed. Choose **Two Mondays** to see why a returning worker becomes unavailable, then select someone from standby and preview the roster. The demo uses the same [shift planner](roster.mjs) as the full app, with fictional data and no persistent storage.
 
 ![Weekly schedule with fictional companies, colour-coded attendance and open positions](docs/schedule.png)
 
@@ -59,6 +63,10 @@ SQLite data defaults to `roster.sqlite`. Set `DB` to override that path. Setup c
 - Conflicts are checked within a branch and employee profile. Separate records for the same person in different branches are not linked.
 - Times are local wall-clock times. Overnight shifts roll into the following day. Daylight-saving adjustments, overtime premiums, taxes and employer costs are outside the calculation. Gross spread is an estimate.
 - Availability notes are for human review. No-shows are excluded from automatic suggestions.
+
+## Rebuild the offline demo
+
+Run `npm run demo` to generate `release/shift-roster-demo.html`. The build combines [the demo interface](demo/index.html) with the scheduling function in [roster.mjs](roster.mjs). The example runs entirely in the browser and contains no server settings or database.
 
 ## Code map
 

@@ -5,9 +5,19 @@
   "scripts": {
     "test": "node test.mjs",
     "start": "node server.mjs",
-    "build": "vite build"
+    "build": "vite build",
+    "demo": "node demo/build.mjs"
   },
-  "keywords": [],
+  "keywords": [
+    "employee-scheduling",
+    "shift-planning",
+    "workforce-management",
+    "rostering",
+    "attendance-tracking",
+    "timesheets",
+    "self-hosted",
+    "sqlite"
+  ],
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

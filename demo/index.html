@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Shift Roster · Interactive planning demo</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f5;color:#162e28;margin:0;font:15px system-ui,sans-serif}
+main,header{max-width:960px;margin:auto;padding:22px}
+header,section,footer,label,article{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:20px;font-weight:750}small,p,footer{color:#566963;font-size:14px}
+h1{font-size:clamp(27px,4vw,37px);letter-spacing:-1.3px;margin:5px 0}h2{font-size:17px;letter-spacing:-.4px}
+aside{background:#10483b;color:white;padding:25px;border-radius:16px;margin:24px 0 16px}
+article{justify-content:flex-start;gap:38px;margin-top:25px}article b{display:block;font-size:28px}article small{color:#c9e8dc}
+section,footer{flex-wrap:wrap}button,select{border:1px solid #dce3e0;background:white;color:inherit;padding:10px;border-radius:8px;cursor:pointer;font:inherit}
+select{color:#16352a}button:hover{background:#edf7f1}button:disabled{opacity:.5;cursor:default}
+#list{border:1px solid #dce3e0;border-radius:13px;background:white;overflow:hidden;margin-bottom:20px}
+label{justify-content:flex-start;border-bottom:1px solid #edf1ee;padding:13px;cursor:pointer}label:last-child{border:0}
+label small{margin-left:auto;text-align:right}label:has(:checked){background:#f4fcf7}input{width:19px;height:19px;accent-color:#087457}
+#result{background:#087457;color:white;border-color:transparent;padding:12px 20px}
+#out{padding:14px 0;line-height:1.7;white-space:pre-line}strong{font-weight:620}
+</style></head>
+<body><header>Shift Roster <small>Interactive demo · Fictional data</small></header>
+<main><h1>Build Monday’s morning crew</h1><p>Harbor Goods · 6 AM – 2 PM. Start with last Monday’s team and fill gaps from standby.</p>
+<aside><section><strong>Staffing request</strong><section><select id="needed" aria-label="Workers per shift"></select><select id="weeks" aria-label="Repeat weeks"><option value="1">One Monday</option><option value="2">Two Mondays</option><option value="4">Four Mondays</option></select></section></section>
+<article aria-live="polite"><div><small>Requested</small><b id="total"></b></div><div><small>Selected</small><b id="count"></b></div><div><small id="gapLabel">Open</small><b id="gap"></b></div></article></aside>
+<section><h2>Available crew</h2><button id="reset">Reset to returning crew</button></section>
+<p id="note"></p><div id="list"></div>
+<footer>Changes stay in this tab. Refresh to start over.<button id="result">Preview roster →</button></footer>
+<div id="out" role="status"></div></main>
+<script>
+/* planner */
+const el=id=>document.getElementById(id)
+const names=['Alex Stone','Jordan Reed','Sam Chen','Robin Lane','Avery Page','Devin Fox','Riley Park','Morgan Lee']
+const employees=names.map((name,i)=>({name,id:i+1,companies:[1,2],standby:i>=5}))
+const base={company:1,date:'2027-03-08',type:'Morning',start:'06:00',end:'14:00'}
+const shifts=employees.slice(0,5).map(e=>({...base,date:'2027-03-01',employee:e.id}))
+shifts.push({...base,company:2,employee:3},{...base,company:2,employee:4,date:'2027-03-15'})
+const db={employees,shifts}
+const chosen=new Set()
+for(let i=3;i<=9;i++)el('needed').add(new Option(i+' workers',i,i===6,i===6))
+function preview(){return plan(db,{...base,weeks:+el('weeks').value,needed:+el('needed').value,ids:[...chosen]})}
+function update(){
+ const n=+el('needed').value
+ el('total').textContent=n
+ el('count').textContent=chosen.size
+ el('gap').textContent=Math.abs(n-chosen.size)
+ el('gapLabel').textContent=n<chosen.size?'Over target':'Open'
+ el('result').disabled=!!preview().issue
+ el('out').textContent=preview().issue
+}
+function reset(){
+ chosen.clear()
+ const {team,conflicts,prior}=preview()
+ el('list').replaceChildren()
+ el('note').textContent='Per Monday · '+conflicts.size+' workers have overlapping shifts. Only people free on every selected date can join.'
+ for(const e of team){
+  const row=document.createElement('label'),box=document.createElement('input'),info=document.createElement('small')
+  box.type='checkbox';box.disabled=conflicts.has(e.id)
+  if(!box.disabled&&prior.has(e.id)){chosen.add(e.id);box.checked=true}
+  info.textContent=conflicts.get(e.id)||(e.standby?'Standby':'Returning')
+  box.onchange=()=>{if(box.checked)chosen.add(e.id);else chosen.delete(e.id);update()}
+  row.append(box,e.name,info);el('list').append(row)
+ }
+ update()
+}
+el('weeks').onchange=el('reset').onclick=reset
+el('needed').onchange=update
+el('result').onclick=()=>{
+ const p=preview()
+ el('out').textContent=p.days.map(({d})=>d+' · '+p.ops.filter(s=>s.date===d).map(s=>names[s.employee-1]||'Open').join(', ')).join('\n')
+}
+reset()
+</script></body></html>
