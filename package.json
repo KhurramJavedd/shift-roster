@@ -1,0 +1,26 @@
+{
+  "name": "shift-roster",
+  "version": "1.0.0",
+  "description": "Self-hosted shift planning, attendance and time tracking for multi-branch teams",
+  "scripts": {
+    "test": "node test.mjs",
+    "start": "node server.mjs",
+    "build": "vite build"
+  },
+  "keywords": [],
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "express": "^5.3.0",
+    "lucide-react": "^1.94.0",
+    "otpauth": "^9.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

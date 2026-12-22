@@ -1,0 +1,17 @@
+node_modules
+dist
+*.sqlite*
+owner-setup.txt
+.env*
+backups/
+*.dpapi
+*.enc
+*.pem
+*.key
+archive-key.txt
+archive-enabled
+backup-folder.txt
+configured
+*.exe
+*.zip
+*.log
